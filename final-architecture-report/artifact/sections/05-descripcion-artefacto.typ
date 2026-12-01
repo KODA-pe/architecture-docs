@@ -138,24 +138,24 @@
     caption: [Subdominios, control de acceso y reglas críticas del Módulo de Personal.],
   )
 
-  La Figura 10 aplica *Clean Architecture / DIP* aislando el dominio puro (`Employee`, `Branch`, `Role`, `Specialization`, `ShiftAssignment`, `Attendance`, `Exception`). Los adaptadores primarios (`JwtAuthSecurityFilter`, `BiometricTokenGuard`, `Staff & BranchCtrl`, `ShiftController`, `ExceptionController` y `Attendance & BioCtrl`) delegan en cuatro casos de uso (`StaffManagementUC`, `ShiftSchedulingUC`, `ExceptionPolicyUC`, `AttendanceIngestionUC`), conectados por puertos puros (`StaffRepositoryPort`, `ClinicalAgendaSyncPort`, `OfflineBufferSyncPort`, `DomainEventPublisher`) a sus adaptadores secundarios (`JpaPersonalAdapter`, `InProcessClinicalAgendaAdp`, `OfflineBufferSyncAdapter` y `SpringEventAdapter`).
-
   #figure(
     image("../assets/diagrams/mod-personal-01-c3-componentes.svg", width: 100%),
     caption: [Diagrama C4 Nivel 3 (Componentes) — Módulo de Personal bajo Clean Architecture.],
   )
 
-  La Figura 11 consolida las 8 tablas nucleares de `schema: personal`. El dominio rico de `Employee` (máquina de estados y baja lógica `CESADO` sin borrado físico por auditoría sanitaria) y el perfil asistencial `Physiotherapist` (colegiatura CTMP, tope de 16 pacientes/día y acreditaciones en `certificate_file_url`) se persisten sobre `employee` y `specialization`/`employee_specialization`, mientras que licencias, permisos y vacaciones se unifican en `exception`.
+  Aplica *Clean Architecture / DIP*: los adaptadores primarios (`JwtAuthSecurityFilter`, `BiometricTokenGuard` y controladores REST) delegan en los cuatro casos de uso, desacoplados mediante puertos puros (`StaffRepositoryPort`, `ClinicalAgendaSyncPort`, `OfflineBufferSyncPort`, `DomainEventPublisher`) de sus adaptadores JPA, *in-process* y de buffer offline.
 
   #figure(
     image("../assets/diagrams/mod-personal-02-erd.svg", width: 100%),
     caption: [Diagrama ERD Simplificado (`schema: personal`) — Maestro de sedes (`branch`), roles, turnos, asistencias y excepciones.],
   )
 
-  La Figura 12 detalla los dos flujos críticos del módulo: en el *Flujo 1*, el reloj *ZKTeco Sensefp M1b* (`DVC-0030`) absorbe las ráfagas matutinas (7:45–8:15 AM) y cortes WAN mediante buffer local de 100,000 marcas, sincronizando lotes idempotentes por `(employee_id, clock_in, branch_id)` sobre *Virtual Threads* (`RNF-0006` $lt.eq 1.5 "s"$); en el *Flujo 2*, la aprobación en `exception` invoca síncronamente `blockTherapistAvailability()` sobre `clinico` dentro de la misma transacción ACID.
+  Consolida las 8 tablas nucleares de `schema: personal`: el ciclo de vida de `Employee` (baja lógica `CESADO`, sin `DELETE` físico) y el perfil `Physiotherapist` (CTMP, tope 16 pac/día y `certificate_file_url`) se persisten sobre `employee` y `specialization`, unificando licencias, permisos y vacaciones en `exception`.
 
   #figure(
     image("../assets/diagrams/mod-personal-03-secuencia.svg", width: 100%),
     caption: [Diagrama de Secuencia Esencial (Personal) — Marcación biométrica con buffer offline y aprobación de incidencia con bloqueo clínico.],
   )
+
+  En el *Flujo 1*, el reloj *ZKTeco M1b* absorbe ráfagas matutinas (7:45–8:15 AM) y cortes WAN con buffer de 100,000 marcas, sincronizando lotes idempotentes por `(employee_id, clock_in, branch_id)` sobre *Virtual Threads* (`RNF-0006` $lt.eq 1.5 "s"$); en el *Flujo 2*, aprobar una incidencia invoca síncronamente `blockTherapistAvailability()` en `clinico` dentro de `@Transactional`.
 ]
