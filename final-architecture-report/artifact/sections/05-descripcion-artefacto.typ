@@ -32,7 +32,7 @@
 #pad(left: 1.4em)[
   === Diagrama C4 Nivel 1: Contexto del Sistema
 
-  Muestra al sistema unificado como una sola unidad lógica, delimitando formalmente su frontera perimetral (*System Boundary*) que integra en una misma plataforma el núcleo administrativo y el módulo clínico unificado (`ADR-0001`, sin pasarela online externa por `ADR-0005`). Modela a sus tres perfiles de usuario principales (`ACT-0001` Gerente General / Administrador, `ACT-0002` Recepcionista / Cajera y Personal Clínico Asistencial) y sus únicas dos integraciones externas reales: el hardware biométrico *ZKTeco Sensefp M1b* (`DVC-0030`) instalado por sede física y el equipo local del usuario para exportación de archivos contables desde el navegador cliente.
+  Muestra al sistema unificado dentro de su frontera perimetral (*System Boundary*), integrando los módulos administrativos y el módulo clínico unificado (`ADR-0001`, sin pasarela online por `ADR-0005`). Modela sus tres perfiles de usuario (`ACT-0001` Gerente General, `ACT-0002` Cajera/Recepcionista y Personal Clínico) y sus únicas dos integraciones externas reales: el reloj biométrico *ZKTeco Sensefp M1b* (`DVC-0030`) por sede y la exportación local de archivos en el navegador del usuario.
 
   #figure(
     image("../assets/diagrams/sys-01-c4-c1-contexto.svg", width: 96%),
@@ -41,7 +41,7 @@
 
   === Diagrama C4 Nivel 2: Contenedores de Todo el Sistema
 
-  Detalla los contenedores ejecutables de la arquitectura unificada. El frontend se resuelve mediante una *SPA Web desacoplada* operada bajo *HTTPS / REST + JWT*. El backend se consolida en un único *Monolito Modular ejecutable en Java 21 LTS / Spring Boot 3*, empleando *Virtual Threads (Project Loom)* para absorber concurrencia ligera en ráfagas de I/O. Los cuatro módulos internos (`personal`, `pagos`, `reportes`, `clinico`) colaboran en memoria (*In-Process*) mediante llamadas directas `@Transactional` para transacciones atómicas inmediatas y `ApplicationEventPublisher` para notificaciones `@Async`. La persistencia reside en un único motor *PostgreSQL 16* particionado en cuatro esquemas lógicos dedicados, gestionados con migraciones versionadas (*Flyway*), garantizando aislamiento de datos e integridad ACID nativa.
+  Detalla los contenedores ejecutables: una *SPA Web* sobre *HTTPS / REST + JWT*, un *Monolito Modular* en *Java 21 LTS / Spring Boot 3* (con *Virtual Threads* para ráfagas ligeras de I/O) cuyos cuatro módulos (`personal`, `pagos`, `reportes`, `clinico`) colaboran *in-process* (`@Transactional` y `ApplicationEventPublisher` `@Async`), y un único *PostgreSQL 16* con cuatro esquemas lógicos gestionados mediante *Flyway*.
 
   #figure(
     image("../assets/diagrams/sys-02-c4-c2-contenedores.svg", width: 100%),
@@ -50,7 +50,7 @@
 
   === Diagrama de Despliegue C4: Todo el Sistema
 
-  Representa la topología de despliegue físico entre las tres sedes de Arequipa (*Principal/Cercado*, *Hunter* y *Cerro Colorado*) y el servidor central. En cada sede, las terminales web y el lector biométrico *ZKTeco Sensefp M1b* operan sobre red local, incorporando un buffer de persistencia offline de hasta 100,000 marcas (`RNF-0012`) ante caídas de enlace WAN. La infraestructura central corre en un *servidor VPS Linux (Ubuntu 22.04 LTS)* orquestado mediante *Docker Engine / Docker Compose* con tres contenedores independientes (`reverse-proxy` con *Nginx* sobre TLS 1.3 / HTTPS, `clinical-monolith` en Java 21 / Spring Boot 3 y `postgres-db` en PostgreSQL 16), complementado con respaldos diarios automatizados fuera de sitio mediante `pg_dump`.
+  Representa la topología entre las tres sedes de Arequipa (*Principal/Cercado*, *Hunter* y *Cerro Colorado*) —con navegador SPA y lector ZKTeco con buffer offline de 100,000 marcas (`RNF-0012`)— y el *VPS Linux (Ubuntu 22.04 LTS)* con *Docker Compose* en tres contenedores (`reverse-proxy` con *Nginx* TLS 1.3, `clinical-monolith` y `postgres-db`) más respaldos diarios `pg_dump`.
 
   #figure(
     image("../assets/diagrams/sys-03-c4-despliegue.svg", width: 95%),
@@ -119,58 +119,40 @@
 == Módulo de Personal (`services/personal`)
 
 #pad(left: 1.4em)[
-  Administra el talento humano asistencial y administrativo del Policlínico OmVital (*Aguilar Salud E.I.R.L.*), gobernando el ciclo de vida laboral, control multi-sede, acreditación profesional médica, programación semanal de turnos, control biométrico de asistencia con tolerancia a fallos de red (`RNF-0012`) y gestión de incidencias con bloqueo inmediato de agenda clínica. Toda su persistencia opera de forma aislada sobre el esquema lógico `personal` en PostgreSQL 16 (`ADR-0002`).
+  Administra sedes (`EDU-0009`), seguridad RBAC/JWT (`EDU-0008`), fichas y acreditaciones de fisioterapeutas (`EDU-0004`, `EDU-0018`), turnos rotativos no solapados (`EDU-0017`), marcación biométrica con contingencia offline (`EDU-0003`, `RNF-0012`) e incidencias con bloqueo inmediato de agenda clínica (`EDU-0019`), operando de forma aislada sobre `schema: personal` en PostgreSQL 16 (`ADR-0002`).
 
   #figure(
     table(
-      columns: (22%, 18%, 60%),
+      columns: (23%, 19%, 58%),
       table.header(
         [*Subdominio (EDU)*],
         [*Actor Autorizado*],
         [*Reglas Críticas y Tablas Afectadas (`schema: personal`)*],
       ),
-      [Expediente y Especialidades (`EDU-0018`, `EDU-0004`)], [`ACT-0001` (Admin)], [Alta y legajo en `employee`. Agregado Raíz con máquina de estados finita determinista (`REGISTRADO` $arrow.r$ `ACTIVO` $arrow.r$ `CON_LICENCIA` / `SUSPENDIDO` $arrow.r$ `CESADO`); prohibición estricta de borrado físico (`DELETE`) por trazabilidad legal sanitaria. El perfil clínico `Physiotherapist` valida colegiatura CTMP, límite de fatiga de 16 pacientes/día y terapias invasivas en `specialization` y `employee_specialization`.],
-      [Control Multi-Sede (`EDU-0009`)], [`ACT-0001`], [Sedes físicas en `branch` discriminadas por `branch_id` / `sede_id` (*Cercado*, *Hunter*, *Cerro Colorado*); asignación contractual base manteniendo capacidad de rotación operativa entre locales.],
-      [Turnos Rotativos (`EDU-0017`)], [`ACT-0001`], [Programación en `shift_assignment` validando incompatibilidad horaria inter-sede en el mismo día y margen mínimo obligatorio de 45 minutos para traslado físico entre sedes.],
-      [Biometría y Resiliencia (`EDU-0003`, `RNF-0012`)], [`ZKTeco Sensefp`, `ACT-0002` (Recepción)], [Captura de huella por reloj *ZKTeco Sensefp M1b* (`DVC-0030`) con buffer local de hasta 100,000 marcas ante cortes de internet. Sincronización en lote (`POST /attendance/sync-batch`) idempotente en `attendance`; tolerancia de 10 min (alerta a personal fijo vs bolsa de horas compensable en fines de semana para internos/practicantes).],
-      [Incidencias, Licencias y Vacaciones (`EDU-0019`)], [`ACT-0001`], [Registro unificado en `exception`. Su aprobación ejecuta una llamada síncrona directa *in-process* (`blockTherapistAvailability()`) dentro de `@Transactional` hacia el módulo `clinico` para *bloquear de inmediato la agenda de citas* del fisioterapeuta.],
-      [Seguridad RBAC (`EDU-0008`)], [`ACT-0001`, `ACT-0002`], [Gestión de perfiles en `role` con columna `permissions` (`JSON`/`JSONB`, máscara de privilegios sobre los 10 módulos hospitalarios); emisión de claims de rol y sede base en tokens criptográficos JWT (`RNF-0003`).],
+      [Legajo y Especialidades (`EDU-0018`, `EDU-0004`)], [`ACT-0001`], [Ciclo de vida en `employee` (`REGISTRADO` $arrow.r$ `ACTIVO` $arrow.r$ `CON_LICENCIA`/`SUSPENDIDO` $arrow.r$ `CESADO`, sin `DELETE` físico); CTMP, tope 16 pac/día y terapias invasivas en `specialization` / `employee_specialization`.],
+      [Sedes y Seguridad (`EDU-0009`, `EDU-0008`)], [`ACT-0001`, `ACT-0002`], [Sedes en `branch` (`branch_id`/`sede_id`) y perfiles en `role` con `permissions` (`JSON`/`JSONB` sobre 10 módulos) proyectados en claims JWT (`RNF-0003`).],
+      [Turnos Rotativos (`EDU-0017`)], [`ACT-0001`], [Asignaciones en `shift_assignment` sin solapamiento inter-sede y margen mínimo de 45 min para traslado físico entre locales.],
+      [Biometría Offline (`EDU-0003`, `RNF-0012`)], [`ZKTeco M1b`, `ACT-0002`], [Huella 1:N ($lt.eq 1.5 "s"$) con buffer local de 100,000 marcas y `POST /attendance/sync-batch` idempotente en `attendance`; tolerancia 10 min (alerta fijo vs. bolsa de horas internos).],
+      [Incidencias y Vacaciones (`EDU-0019`)], [`ACT-0001`], [Licencias, permisos y vacaciones en `exception`; al aprobar, llamada síncrona *in-process* `blockTherapistAvailability()` hacia `clinico` en `@Transactional`.],
     ),
     caption: [Subdominios, control de acceso y reglas críticas del Módulo de Personal.],
   )
 
-  === Dominio Rico, Agregado Raíz y Subtipo Clínico (DDD)
-
-  El diseño del núcleo de dominio rechaza expresamente el antipatrón de modelo anémico, formalizando reglas de negocio ejecutables:
-  - *Agregado Raíz `Employee`:* Encapsula la máquina de estados laboral determinista (`activate()`, `requestLeave()`, `suspend()` y `terminate()`). Conforme al marco legal sanitario peruano y auditorías médicas, *queda prohibido el borrado físico (`DELETE`) de colaboradores*; la baja lógica a `CESADO` inhabilita credenciales de acceso y bloquea turnos, preservando intacto el historial asistencial.
-  - *Subtipo Asistencial `Physiotherapist`:* Especializa al colaborador clínico incorporando su número de colegiatura ante el Colegio de Tecnólogos Médicos del Perú (`licenseNumber: CTMP`), el límite inquebrantable de fatiga clínica (máximo 16 pacientes diarios) y `canPerformInvasiveTherapy()` para verificar certificaciones vigentes antes de habilitar punción seca y neuromodulación ecoguiada.
-  - *Acreditaciones Médicas y Value Objects:* Modela *composición fuerte* para certificaciones adjuntas al legajo (`certificate_file_url`) frente a *agregación débil* para el catálogo institucional `Specialization`, junto a Value Objects inmutables (`Dni`, `ContactInfo` y `RolePermissions`).
-  - *Trazabilidad con el ERD Simplificado (Figura 11):* La vista relacional consolida las *8 tablas nucleares* de `schema: personal` (`branch`, `role`, `specialization`, `employee`, `employee_specialization`, `shift_assignment`, `attendance` y `exception`), mapeando el estado laboral y el perfil asistencial sobre `employee` y sus acreditaciones en `specialization`/`employee_specialization`, mientras las licencias, permisos y vacaciones se gestionan de forma unificada en `exception`.
-
-  === Clean Architecture y Puertos de Salida (DIP)
-
-  En estricto cumplimiento del principio de inversión de dependencias (*Dependency Inversion Principle*), el núcleo de dominio de Personal permanece aislado de frameworks web y detalles de persistencia (Figura 10):
-  - *Adaptadores Primarios (Presentación):* Filtros de seguridad `JwtAuthSecurityFilter` y `BiometricTokenGuard`, junto a los controladores `Staff & BranchCtrl`, `ShiftController`, `ExceptionController` y `Attendance & BioCtrl`.
-  - *Casos de Uso (Aplicación):* Orquestación modular mediante `StaffManagementUC`, `ShiftSchedulingUC`, `ExceptionPolicyUC` y `AttendanceIngestionUC`.
-  - *Puertos de Salida (Output Ports):* Interfaces puras de dominio `StaffRepositoryPort`, `ClinicalAgendaSyncPort`, `OfflineBufferSyncPort` y `DomainEventPublisher`.
-  - *Adaptadores Secundarios (Infraestructura):* `JpaPersonalAdapter` (Spring Data JPA sobre `schema: personal`), `InProcessClinicalAgendaAdp` (invocación síncrona directa en memoria hacia el módulo `clinico`), `OfflineBufferSyncAdapter` (resiliencia en lote `RNF-0012`) y `SpringEventAdapter` (publicación `@Async` de alertas hacia Reportes/Admin).
-
-  === Concurrencia, No-Saturación y Resiliencia Offline (`RNF-0012`)
-
-  Atendiendo el requerimiento de modelado de concurrencia y prevención de saturación del sistema:
-  - *Punto de Concurrencia Crítica:* Aunque la operación clínica diaria presenta baja concurrencia (< 100 usuarios totales), las marcaciones de ingreso del personal ocurren en ráfagas simultáneas concentradas entre las 7:45 AM y 8:15 AM en las tres sedes físicas de Arequipa.
-  - *Mitigación de Saturación y Buffer Local:* Cada reloj biométrico *ZKTeco Sensefp M1b* (`DVC-0030`) resuelve el emparejamiento 1:N localmente en $lt.eq 1.5 "s"$. Ante caídas de enlace WAN en sedes periféricas, el dispositivo o la terminal de sede retiene los eventos en memoria flash/SQLite (capacidad de hasta 100,000 registros). Al restablecerse la conectividad, `OfflineBufferSyncAdapter` procesa el lote (`POST /attendance/sync-batch`) de forma idempotente mediante clave natural compuesta `(employee_id, clock_in, branch_id)`.
-  - *Concurrencia Ligera en Backend:* Java 21 LTS atiende cada petición mediante *Virtual Threads (Project Loom)* sobre un pool *HikariCP*, evitando bloqueo de hilos del sistema operativo durante las ráfagas matutinas y cumpliendo la meta de latencia (`RNF-0006` $lt.eq 1.5 "s"$).
+  La Figura 10 aplica *Clean Architecture / DIP* aislando el dominio puro (`Employee`, `Branch`, `Role`, `Specialization`, `ShiftAssignment`, `Attendance`, `Exception`). Los adaptadores primarios (`JwtAuthSecurityFilter`, `BiometricTokenGuard`, `Staff & BranchCtrl`, `ShiftController`, `ExceptionController` y `Attendance & BioCtrl`) delegan en cuatro casos de uso (`StaffManagementUC`, `ShiftSchedulingUC`, `ExceptionPolicyUC`, `AttendanceIngestionUC`), conectados por puertos puros (`StaffRepositoryPort`, `ClinicalAgendaSyncPort`, `OfflineBufferSyncPort`, `DomainEventPublisher`) a sus adaptadores secundarios (`JpaPersonalAdapter`, `InProcessClinicalAgendaAdp`, `OfflineBufferSyncAdapter` y `SpringEventAdapter`).
 
   #figure(
     image("../assets/diagrams/mod-personal-01-c3-componentes.svg", width: 100%),
     caption: [Diagrama C4 Nivel 3 (Componentes) — Módulo de Personal bajo Clean Architecture.],
   )
 
+  La Figura 11 consolida las 8 tablas nucleares de `schema: personal`. El dominio rico de `Employee` (máquina de estados y baja lógica `CESADO` sin borrado físico por auditoría sanitaria) y el perfil asistencial `Physiotherapist` (colegiatura CTMP, tope de 16 pacientes/día y acreditaciones en `certificate_file_url`) se persisten sobre `employee` y `specialization`/`employee_specialization`, mientras que licencias, permisos y vacaciones se unifican en `exception`.
+
   #figure(
     image("../assets/diagrams/mod-personal-02-erd.svg", width: 100%),
     caption: [Diagrama ERD Simplificado (`schema: personal`) — Maestro de sedes (`branch`), roles, turnos, asistencias y excepciones.],
   )
+
+  La Figura 12 detalla los dos flujos críticos del módulo: en el *Flujo 1*, el reloj *ZKTeco Sensefp M1b* (`DVC-0030`) absorbe las ráfagas matutinas (7:45–8:15 AM) y cortes WAN mediante buffer local de 100,000 marcas, sincronizando lotes idempotentes por `(employee_id, clock_in, branch_id)` sobre *Virtual Threads* (`RNF-0006` $lt.eq 1.5 "s"$); en el *Flujo 2*, la aprobación en `exception` invoca síncronamente `blockTherapistAvailability()` sobre `clinico` dentro de la misma transacción ACID.
 
   #figure(
     image("../assets/diagrams/mod-personal-03-secuencia.svg", width: 100%),
