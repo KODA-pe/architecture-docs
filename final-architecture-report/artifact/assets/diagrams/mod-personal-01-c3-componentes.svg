@@ -91,7 +91,7 @@
 <path fill="#85bbf0" stroke="transparent" d="M52.5,-534C52.5,-534 173.5,-534 173.5,-534 179.5,-534 185.5,-540 185.5,-546 185.5,-546 185.5,-604 185.5,-604 185.5,-610 179.5,-616 173.5,-616 173.5,-616 52.5,-616 52.5,-616 46.5,-616 40.5,-610 40.5,-604 40.5,-604 40.5,-546 40.5,-546 40.5,-540 46.5,-534 52.5,-534"/>
 <text text-anchor="start" x="49" y="-601" font-family="Liberation Sans" font-weight="bold" font-size="10.00" fill="#0f172a">Staff &amp; BranchCtrl</text>
 <text text-anchor="start" x="78.5" y="-577.6" font-family="Liberation Sans" font-style="italic" font-size="8.00" fill="#1e3a8a">[REST]</text>
-<text text-anchor="start" x="60" y="-553.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">EDU&#45;0004/09/18:</text>
+<text text-anchor="start" x="66" y="-553.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">EDU&#45;0009/18:</text>
 <text text-anchor="start" x="61.5" y="-544.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">personal y sedes</text>
 <path fill="none" stroke="#3b82f6" d="M52.5,-534C52.5,-534 173.5,-534 173.5,-534 179.5,-534 185.5,-540 185.5,-546 185.5,-546 185.5,-604 185.5,-604 185.5,-610 179.5,-616 173.5,-616 173.5,-616 52.5,-616 52.5,-616 46.5,-616 40.5,-610 40.5,-604 40.5,-604 40.5,-546 40.5,-546 40.5,-540 46.5,-534 52.5,-534"/>
 </g>
@@ -123,8 +123,8 @@
 <path fill="#85bbf0" stroke="transparent" d="M392.5,-534C392.5,-534 513.5,-534 513.5,-534 519.5,-534 525.5,-540 525.5,-546 525.5,-546 525.5,-604 525.5,-604 525.5,-610 519.5,-616 513.5,-616 513.5,-616 392.5,-616 392.5,-616 386.5,-616 380.5,-610 380.5,-604 380.5,-604 380.5,-546 380.5,-546 380.5,-540 386.5,-534 392.5,-534"/>
 <text text-anchor="start" x="389" y="-601" font-family="Liberation Sans" font-weight="bold" font-size="10.00" fill="#0f172a">ExceptionController</text>
 <text text-anchor="start" x="422.5" y="-577.6" font-family="Liberation Sans" font-style="italic" font-size="8.00" fill="#1e3a8a">[REST]</text>
-<text text-anchor="start" x="398.5" y="-553.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">EDU&#45;0019: licencias,</text>
-<text text-anchor="start" x="396" y="-544.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">permisos y vacaciones</text>
+<text text-anchor="start" x="403" y="-553.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">EDU&#45;0023/24/25:</text>
+<text text-anchor="start" x="394" y="-544.6" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">permisos, faltas y vac.</text>
 <path fill="none" stroke="#3b82f6" d="M392.5,-534C392.5,-534 513.5,-534 513.5,-534 519.5,-534 525.5,-540 525.5,-546 525.5,-546 525.5,-604 525.5,-604 525.5,-610 519.5,-616 513.5,-616 513.5,-616 392.5,-616 392.5,-616 386.5,-616 380.5,-610 380.5,-604 380.5,-604 380.5,-546 380.5,-546 380.5,-540 386.5,-534 392.5,-534"/>
 </g>
 <!-- sec&#45;&gt;c_exc -->

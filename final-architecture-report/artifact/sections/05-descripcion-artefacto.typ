@@ -119,21 +119,21 @@
 == Módulo de Personal (`services/personal`)
 
 #pad(left: 1.4em)[
-  Administra sedes (`EDU-0009`), seguridad RBAC/JWT (`EDU-0008`), fichas y acreditaciones de fisioterapeutas (`EDU-0004`, `EDU-0018`), turnos rotativos no solapados (`EDU-0017`), marcación biométrica con contingencia offline (`EDU-0003`, `RNF-0012`) e incidencias con bloqueo inmediato de agenda clínica (`EDU-0019`), operando de forma aislada sobre `schema: personal` en PostgreSQL 16 (`ADR-0002`).
+  Administra la gestión de personal y sus especialidades (`EDU-0018`), sedes (`EDU-0009`), roles RBAC/JWT (`EDU-0008`), asignación de turnos por sede (`EDU-0017`), asistencia biométrica con contingencia offline (`EDU-0003`, `RNF-0012`) y permisos, faltas y vacaciones con bloqueo inmediato de agenda clínica (`EDU-0023`, `EDU-0024`, `EDU-0025`), operando de forma aislada sobre `schema: personal` en PostgreSQL 16 (`ADR-0002`).
 
   #figure(
     table(
-      columns: (23%, 19%, 58%),
+      columns: (24%, 18%, 58%),
       table.header(
         [*Subdominio (EDU)*],
         [*Actor Autorizado*],
         [*Reglas Críticas y Tablas Afectadas (`schema: personal`)*],
       ),
-      [Legajo y Especialidades (`EDU-0018`, `EDU-0004`)], [`ACT-0001`], [Ciclo de vida en `employee` (`REGISTRADO` $arrow.r$ `ACTIVO` $arrow.r$ `CON_LICENCIA`/`SUSPENDIDO` $arrow.r$ `CESADO`, sin `DELETE` físico); CTMP, tope 16 pac/día y terapias invasivas en `specialization` / `employee_specialization`.],
-      [Sedes y Seguridad (`EDU-0009`, `EDU-0008`)], [`ACT-0001`, `ACT-0002`], [Sedes en `branch` (`branch_id`/`sede_id`) y perfiles en `role` con `permissions` (`JSON`/`JSONB` sobre 10 módulos) proyectados en claims JWT (`RNF-0003`).],
-      [Turnos Rotativos (`EDU-0017`)], [`ACT-0001`], [Asignaciones en `shift_assignment` sin solapamiento inter-sede y margen mínimo de 45 min para traslado físico entre locales.],
-      [Biometría Offline (`EDU-0003`, `RNF-0012`)], [`ZKTeco M1b`, `ACT-0002`], [Huella 1:N ($lt.eq 1.5 "s"$) con buffer local de 100,000 marcas y `POST /attendance/sync-batch` idempotente en `attendance`; tolerancia 10 min (alerta fijo vs. bolsa de horas internos).],
-      [Incidencias y Vacaciones (`EDU-0019`)], [`ACT-0001`], [Licencias, permisos y vacaciones en `exception`; al aprobar, llamada síncrona *in-process* `blockTherapistAvailability()` hacia `clinico` en `@Transactional`.],
+      [Gestión de Personal (`EDU-0018`)], [`ACT-0001`], [Ciclo de vida en `employee` (`REGISTRADO` $arrow.r$ `ACTIVO` $arrow.r$ `CON_LICENCIA`/`SUSPENDIDO` $arrow.r$ `CESADO`, sin `DELETE` físico); CTMP, tope 16 pac/día y especialidades en `specialization` / `employee_specialization`.],
+      [Gestión de Sedes y Roles (`EDU-0009`, `EDU-0008`)], [`ACT-0001`], [Sedes en `branch` (`branch_id`/`sede_id`) y perfiles en `role` con `permissions` (`JSON`/`JSONB` sobre 10 módulos) proyectados en claims JWT (`RNF-0003`).],
+      [Asignación de Turnos por Sede (`EDU-0017`)], [`ACT-0001`], [Programación en `shift_assignment` sin solapamiento inter-sede y margen mínimo de 45 min para traslado físico entre locales.],
+      [Gestión de Asistencia (`EDU-0003`, `RNF-0012`)], [`ACT-0001`, `ZKTeco M1b`], [Huella 1:N ($lt.eq 1.5 "s"$) con buffer local de 100,000 marcas y `POST /attendance/sync-batch` idempotente en `attendance`; tolerancia 10 min (alerta fijo vs. bolsa de horas internos).],
+      [Permisos, Faltas y Vacaciones (`EDU-0023`, `EDU-0024`, `EDU-0025`)], [`ACT-0001`], [Consolidado en `exception`; al aprobar, llamada síncrona *in-process* `blockTherapistAvailability()` hacia `clinico` dentro de `@Transactional`.],
     ),
     caption: [Subdominios, control de acceso y reglas críticas del Módulo de Personal.],
   )

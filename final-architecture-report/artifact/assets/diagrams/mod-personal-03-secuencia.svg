@@ -68,7 +68,7 @@
 <text x="528.0" y="378" text-anchor="middle" font-family="Liberation Sans" font-size="8.2" fill="#1E293B">6. INSERT personal.attendance (idempotente)</text>
 <line x1="30" y1="410" x2="860" y2="410" stroke="#CBD5E1" stroke-width="1"/>
 <rect x="233.4" y="400" width="423.2" height="19" rx="9" fill="#E2E8F0"/>
-<text x="445.0" y="413" text-anchor="middle" font-family="Liberation Sans" font-size="8.8" font-weight="bold" fill="#1E293B">Flujo 2: Aprobación de Incidencia y Bloqueo de Agenda Clínica (EDU-0019)</text>
+<text x="445.0" y="413" text-anchor="middle" font-family="Liberation Sans" font-size="8.8" font-weight="bold" fill="#1E293B">Flujo 2: Aprobación de Incidencia y Bloqueo de Agenda Clínica (EDU-0023/24/25)</text>
 <line x1="113.0" y1="446" x2="445.0" y2="446" stroke="#1E293B" stroke-width="1.25" marker-end="url(#arrow)"/>
 <rect x="137.20000000000002" y="430" width="283.59999999999997" height="13" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
 <text x="279.0" y="440" text-anchor="middle" font-family="Liberation Sans" font-size="8.2" fill="#1E293B">7. PATCH /api/personal/exceptions/{id}/approve (ACT-0001)</text>
