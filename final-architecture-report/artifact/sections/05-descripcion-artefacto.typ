@@ -32,7 +32,7 @@
 #pad(left: 1.4em)[
   === Diagrama C4 Nivel 1: Contexto del Sistema
 
-  Muestra al sistema unificado dentro de su frontera perimetral (*System Boundary*), integrando los módulos administrativos y el módulo clínico unificado (`ADR-0001`, sin pasarela online por `ADR-0005`). Modela sus tres perfiles de usuario (`ACT-0001` Gerente General, `ACT-0002` Cajera/Recepcionista y Personal Clínico) y sus únicas dos integraciones externas reales: el reloj biométrico *ZKTeco Sensefp M1b* (`DVC-0030`) por sede y la exportación local de archivos en el navegador del usuario.
+  Muestra al sistema unificado dentro de su frontera perimetral (*System Boundary*), integrando los módulos administrativos y el módulo clínico unificado (`ADR-0001`, sin pasarela online por `ADR-0005`). Modela sus tres perfiles de usuario (`ACT-0001` Gerente General, `ACT-0002`/`ACT-0003` Cajera/Recepcionista y Personal Clínico) y sus únicas dos integraciones externas reales: el reloj biométrico *ZKTeco Sensefp M1b* (`DVC-0030`) por sede y la exportación local de archivos en el navegador del usuario.
 
   #figure(
     image("../assets/diagrams/sys-01-c4-c1-contexto.svg", width: 96%),
@@ -50,7 +50,7 @@
 
   === Diagrama de Despliegue C4: Todo el Sistema
 
-  Representa la topología entre las tres sedes de Arequipa (*Principal/Cercado*, *Hunter* y *Cerro Colorado*) —con navegador SPA y lector ZKTeco con buffer offline de 100,000 marcas (`RNF-0012`)— y el *VPS Linux (Ubuntu 22.04 LTS)* con *Docker Compose* en tres contenedores (`reverse-proxy` con *Nginx* TLS 1.3, `clinical-monolith` y `postgres-db`) más respaldos diarios `pg_dump`.
+  Representa la topología entre las tres sedes de Arequipa (*Principal/Cercado*, *Hunter* y *Cerro Colorado*) —con enlace mínimo 50/20 Mbps (`RNF-0007`), navegador SPA y lector ZKTeco con buffer offline de 100,000 marcas (`RNF-0012`)— y el *VPS Linux (Ubuntu 22.04 LTS)* con *Docker Compose* en tres contenedores (`reverse-proxy` con *Nginx* TLS 1.3, `clinical-monolith` y `postgres-db`) más respaldos diarios `pg_dump`.
 
   #figure(
     image("../assets/diagrams/sys-03-c4-despliegue.svg", width: 95%),
@@ -132,7 +132,7 @@
       [Gestión de Personal (`EDU-0018`)], [`ACT-0001`], [Ciclo de vida en `employee` (`REGISTRADO` $arrow.r$ `ACTIVO` $arrow.r$ `CON_LICENCIA`/`SUSPENDIDO` $arrow.r$ `CESADO`, sin `DELETE` físico); CTMP, tope 16 pac/día y especialidades en `specialization` / `employee_specialization`.],
       [Gestión de Sedes y Roles (`EDU-0009`, `EDU-0008`)], [`ACT-0001`], [Sedes en `branch` (`branch_id`/`sede_id`) y perfiles en `role` con `permissions` (`JSON`/`JSONB` sobre 10 módulos) proyectados en claims JWT (`RNF-0003`).],
       [Asignación de Turnos por Sede (`EDU-0017`)], [`ACT-0001`], [Programación en `shift_assignment` sin solapamiento inter-sede y margen mínimo de 45 min para traslado físico entre locales.],
-      [Gestión de Asistencia (`EDU-0003`, `RNF-0012`)], [`ACT-0001`, `ZKTeco M1b`], [Huella 1:N ($lt.eq 1.5 "s"$) con buffer local de 100,000 marcas y `POST /attendance/sync-batch` idempotente en `attendance`; tolerancia 10 min (alerta fijo vs. bolsa de horas internos).],
+      [Gestión de Asistencia (`EDU-0003`, `RNF-0012`)], [`ACT-0001`, `ZKTeco M1b`], [Verificación 1:N ($< 1.5 "s"$) con buffer local de 100,000 marcas y `POST /api/personal/attendance/sync-batch` idempotente en `attendance`; tolerancia 10 min (alerta fijo vs. bolsa de horas compensable en sábados).],
       [Permisos, Faltas y Vacaciones (`EDU-0023`, `EDU-0024`, `EDU-0025`)], [`ACT-0001`], [Consolidado en `exception`; al aprobar, llamada síncrona *in-process* `blockTherapistAvailability()` hacia `clinico` dentro de `@Transactional`.],
     ),
     caption: [Subdominios, control de acceso y reglas críticas del Módulo de Personal.],
@@ -150,12 +150,12 @@
     caption: [Diagrama ERD Simplificado (`schema: personal`) — Maestro de sedes (`branch`), roles, turnos, asistencias y excepciones.],
   )
 
-  Consolida las 8 tablas nucleares de `schema: personal`: el ciclo de vida de `Employee` (baja lógica `CESADO`, sin `DELETE` físico) y el perfil `Physiotherapist` (CTMP, tope 16 pac/día y `certificate_file_url`) se persisten sobre `employee` y `specialization`, unificando licencias, permisos y vacaciones en `exception`.
+  Consolida las 8 tablas nucleares de `schema: personal`: el ciclo de vida de `Employee` (`status` con baja lógica `CESADO`, sin `DELETE` físico) y el perfil `Physiotherapist` (CTMP, tope 16 pac/día y `certificate_file_url`) se persisten sobre `employee` y `specialization`, unificando permisos, faltas y vacaciones en `exception`.
 
   #figure(
     image("../assets/diagrams/mod-personal-03-secuencia.svg", width: 100%),
     caption: [Diagrama de Secuencia Esencial (Personal) — Marcación biométrica con buffer offline y aprobación de incidencia con bloqueo clínico.],
   )
 
-  En el *Flujo 1*, el reloj *ZKTeco M1b* absorbe ráfagas matutinas (7:45–8:15 AM) y cortes WAN con buffer de 100,000 marcas, sincronizando lotes idempotentes por `(employee_id, clock_in, branch_id)` sobre *Virtual Threads* (`RNF-0006` $lt.eq 1.5 "s"$); en el *Flujo 2*, aprobar una incidencia invoca síncronamente `blockTherapistAvailability()` en `clinico` dentro de `@Transactional`.
+  En el *Flujo 1*, el reloj *ZKTeco M1b* absorbe ráfagas matutinas (7:45–8:15 AM) y cortes WAN con buffer de 100,000 marcas ($< 1.5 "s"$ por `RNF-0012`), sincronizando lotes idempotentes por `(employee_id, clock_in, branch_id)` sobre *Virtual Threads* (`RNF-0006` $lt.eq 2 "s"$); en el *Flujo 2*, aprobar en `exception` invoca síncronamente `blockTherapistAvailability()` en `clinico` dentro de `@Transactional`.
 ]

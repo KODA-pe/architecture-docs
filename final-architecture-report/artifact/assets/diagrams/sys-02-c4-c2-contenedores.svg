@@ -98,7 +98,7 @@
 <title>proxy</title>
 <path fill="#438dd5" stroke="transparent" d="M490.5,-599C490.5,-599 756.5,-599 756.5,-599 762.5,-599 768.5,-605 768.5,-611 768.5,-611 768.5,-669 768.5,-669 768.5,-675 762.5,-681 756.5,-681 756.5,-681 490.5,-681 490.5,-681 484.5,-681 478.5,-675 478.5,-669 478.5,-669 478.5,-611 478.5,-611 478.5,-605 484.5,-599 490.5,-599"/>
 <text text-anchor="start" x="488" y="-666" font-family="Liberation Sans" font-weight="bold" font-size="10.00" fill="#ffffff">Reverse Proxy / SSL Gateway</text>
-<text text-anchor="start" x="506" y="-642.6" font-family="Liberation Sans" font-style="italic" font-size="8.00" fill="#e2e8f0">[Contenedor: Nginx / Caddy]</text>
+<text text-anchor="start" x="502" y="-642.6" font-family="Liberation Sans" font-style="italic" font-size="8.00" fill="#e2e8f0">[Contenedor: Nginx (TLS 1.3)]</text>
 <text text-anchor="start" x="486.5" y="-618.6" font-family="Liberation Sans" font-size="8.00" fill="#ffffff">Terminación TLS 1.3, firewall perimetral</text>
 <text text-anchor="start" x="492.5" y="-609.6" font-family="Liberation Sans" font-size="8.00" fill="#ffffff">y enrutamiento /api/** hacia backend</text>
 <path fill="none" stroke="#2e6295" d="M490.5,-599C490.5,-599 756.5,-599 756.5,-599 762.5,-599 768.5,-605 768.5,-611 768.5,-611 768.5,-669 768.5,-669 768.5,-675 762.5,-681 756.5,-681 756.5,-681 490.5,-681 490.5,-681 484.5,-681 478.5,-675 478.5,-669 478.5,-669 478.5,-611 478.5,-611 478.5,-605 484.5,-599 490.5,-599"/>

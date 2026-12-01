@@ -50,7 +50,7 @@
 <text text-anchor="start" x="234" y="-232.1" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">id_number / email</text>
 <text text-anchor="start" x="322" y="-232.4" font-family="Liberation Sans" font-size="7.00" fill="#475569">varchar</text>
 <text text-anchor="start" x="208" y="-209.3" font-family="Times,serif" font-size="14.00"> </text>
-<text text-anchor="start" x="234" y="-211.1" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">contract_type</text>
+<text text-anchor="start" x="234" y="-211.1" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">contract_type / status</text>
 <text text-anchor="start" x="322" y="-211.4" font-family="Liberation Sans" font-size="7.00" fill="#475569">varchar</text>
 <text text-anchor="start" x="208" y="-188.3" font-family="Times,serif" font-size="14.00"> </text>
 <text text-anchor="start" x="234" y="-190.1" font-family="Liberation Sans" font-size="8.00" fill="#0f172a">satisfaction_level</text>
