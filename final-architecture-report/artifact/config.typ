@@ -4,7 +4,7 @@
   universidad: "UNIVERSIDAD NACIONAL DE SAN AGUSTÍN",
   escuela: "ESCUELA PROFESIONAL DE INGENIERÍA DE SISTEMAS",
   curso: "CURSO: DISEÑO Y ARQUITECTURA DE SOFTWARE",
-  semestre: "SEMESTRE: 2025-B",
+  semestre: "SEMESTRE: 2026-B",
   resultado-estudiante: "RESULTADO DEL ESTUDIANTE A MEDIR: 2.3",
   proyecto: "OMS - OmVital Management System",
   titulo: "ARQUITECTURA FINAL UNIFICADA A MEDIDA",
